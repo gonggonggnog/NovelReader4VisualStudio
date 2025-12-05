@@ -1,0 +1,462 @@
+<UserControl
+    x:Class="NovelReader.Views.SettingsControl"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:converters="clr-namespace:NovelReader.Helpers"
+    Width="600"
+    Height="450"
+    Background="#1E1E1E">
+    <UserControl.Resources>
+        <converters:SourceToImageConverter x:Key="SourceToImageConverter" />
+        <!--  通用样式  -->
+        <Style x:Key="LabelStyle" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="#DCDCDC" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style TargetType="TextBox">
+            <Setter Property="Background" Value="#2D2D30" />
+            <Setter Property="Foreground" Value="#DCDCDC" />
+            <Setter Property="BorderBrush" Value="#3F3F46" />
+            <Setter Property="Padding" Value="8,6" />
+            <Setter Property="FontSize" Value="13" />
+        </Style>
+        <Style TargetType="ComboBox">
+            <Setter Property="Background" Value="#2D2D30" />
+            <Setter Property="Foreground" Value="#DCDCDC" />
+            <Setter Property="BorderBrush" Value="#3F3F46" />
+            <Setter Property="Padding" Value="8,6" />
+        </Style>
+        <Style TargetType="Button">
+            <Setter Property="Background" Value="#0E639C" />
+            <Setter Property="Foreground" Value="White" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Padding" Value="16,8" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Margin" Value="4" />
+        </Style>
+        <Style TargetType="CheckBox">
+            <Setter Property="Foreground" Value="#DCDCDC" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+        </Style>
+        <Style TargetType="TabItem">
+            <Setter Property="Background" Value="#2D2D30" />
+            <Setter Property="Foreground" Value="#DCDCDC" />
+            <Setter Property="Padding" Value="16,8" />
+        </Style>
+    </UserControl.Resources>
+
+    <TabControl Background="#252526" BorderThickness="0">
+        <!--  书架选项卡  -->
+        <TabItem Header="📚 我的书架">
+            <Grid Margin="16">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <!--  标题和操作按钮  -->
+                <StackPanel
+                    Grid.Row="0"
+                    Margin="0,0,0,16"
+                    Orientation="Horizontal">
+                    <TextBlock
+                        VerticalAlignment="Center"
+                        FontSize="18"
+                        FontWeight="Bold"
+                        Foreground="#DCDCDC"
+                        Text="我的书架" />
+                    <Button
+                        x:Name="btnAddLocal"
+                        Margin="20,0,0,0"
+                        Click="BtnAddLocal_Click"
+                        Content="+ 添加本地" />
+                    <Button
+                        x:Name="btnSearch"
+                        Margin="20,0,0,0"
+                        Click="BtnSearch_Click"
+                        Content="🔍 搜索网络" />
+                </StackPanel>
+
+                <!--  书架列表  -->
+                <ListView
+                    x:Name="lstBookshelf"
+                    Grid.Row="1"
+                    Background="#252526"
+                    BorderThickness="0"
+                    MouseDoubleClick="LstBookshelf_MouseDoubleClick">
+                    <ListView.ItemTemplate>
+                        <DataTemplate>
+                            <Border
+                                Width="540"
+                                Margin="4"
+                                Padding="12"
+                                Background="#2D2D30"
+                                CornerRadius="4">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="60" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+
+                                    <!--  封面占位  -->
+                                    <Image Source="{Binding CoverUrl, Mode=OneWay, Converter={StaticResource SourceToImageConverter}}" />
+
+                                    <!--  书籍信息  -->
+                                    <StackPanel
+                                        Grid.Column="1"
+                                        Margin="12,0,0,0"
+                                        VerticalAlignment="Center">
+                                        <TextBlock
+                                            FontSize="15"
+                                            FontWeight="Bold"
+                                            Foreground="#DCDCDC"
+                                            Text="{Binding Name}" />
+                                        <TextBlock
+                                            Margin="0,4,0,0"
+                                            FontSize="12"
+                                            Foreground="#808080"
+                                            Text="{Binding Author}" />
+                                        <TextBlock
+                                            Margin="0,4,0,0"
+                                            FontSize="12"
+                                            Foreground="#569CD6">
+                                            <Run Text="进度: " />
+                                            <Run Text="{Binding CurrentChapter, Mode=OneWay}" />
+                                            <Run Text="/" />
+                                            <Run Text="{Binding TotalChapters, Mode=OneWay}" />
+                                        </TextBlock>
+                                    </StackPanel>
+
+                                    <!--  操作按钮  -->
+                                    <StackPanel
+                                        Grid.Column="2"
+                                        VerticalAlignment="Center"
+                                        Orientation="Horizontal">
+                                        <Button
+                                            Click="BtnContinueRead_Click"
+                                            Content="继续阅读"
+                                            Tag="{Binding}" />
+                                        <Button
+                                            Background="#6E2D2D"
+                                            Click="BtnRemoveBook_Click"
+                                            Content="移除"
+                                            Tag="{Binding}" />
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ListView.ItemTemplate>
+                </ListView>
+
+                <!--  空状态提示  -->
+                <TextBlock
+                    x:Name="txtEmptyHint"
+                    Grid.Row="1"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    FontSize="14"
+                    Foreground="#808080"
+                    Text="书架空空如也，点击上方按钮添加小说吧！" />
+            </Grid>
+        </TabItem>
+
+        <!--  快捷键选项卡  -->
+        <!--
+        <TabItem Header="⌨️ 快捷键">
+            <ScrollViewer Margin="16" VerticalScrollBarVisibility="Auto">
+                <StackPanel>
+                    <TextBlock
+                        Margin="0,0,0,8"
+                        FontSize="18"
+                        FontWeight="Bold"
+                        Foreground="#DCDCDC"
+                        Text="快捷键设置" />
+                    <TextBlock
+                        Margin="0,0,0,16"
+                        FontSize="12"
+                        Foreground="#808080"
+                        Text="点击输入框后按下组合键进行设置" />
+
+                    <Grid Margin="0,8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="150" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Style="{StaticResource LabelStyle}" Text="下一章:" />
+                        <TextBox
+                            x:Name="txtNextChapterKey"
+                            Grid.Column="1"
+                            MaxWidth="200"
+                            HorizontalAlignment="Left"
+                            Cursor="Hand"
+                            GotFocus="HotkeyTextBox_GotFocus"
+                            IsReadOnly="True"
+                            LostFocus="HotkeyTextBox_LostFocus"
+                            PreviewKeyDown="HotkeyTextBox_PreviewKeyDown"
+                            Text="Alt+Right" />
+                    </Grid>
+
+                    <Grid Margin="0,8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="150" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Style="{StaticResource LabelStyle}" Text="上一章:" />
+                        <TextBox
+                            x:Name="txtPrevChapterKey"
+                            Grid.Column="1"
+                            MaxWidth="200"
+                            HorizontalAlignment="Left"
+                            Cursor="Hand"
+                            GotFocus="HotkeyTextBox_GotFocus"
+                            IsReadOnly="True"
+                            LostFocus="HotkeyTextBox_LostFocus"
+                            PreviewKeyDown="HotkeyTextBox_PreviewKeyDown"
+                            Text="Alt+Left" />
+                    </Grid>
+
+                    <Grid Margin="0,8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="150" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Style="{StaticResource LabelStyle}" Text="目录:" />
+                        <TextBox
+                            x:Name="txtTocKey"
+                            Grid.Column="1"
+                            MaxWidth="200"
+                            HorizontalAlignment="Left"
+                            Cursor="Hand"
+                            GotFocus="HotkeyTextBox_GotFocus"
+                            IsReadOnly="True"
+                            LostFocus="HotkeyTextBox_LostFocus"
+                            PreviewKeyDown="HotkeyTextBox_PreviewKeyDown"
+                            Text="Alt+T" />
+                    </Grid>
+
+                    <Grid Margin="0,8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="150" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Style="{StaticResource LabelStyle}" Text="老板键 (隐藏):" />
+                        <TextBox
+                            x:Name="txtBossKey"
+                            Grid.Column="1"
+                            MaxWidth="200"
+                            HorizontalAlignment="Left"
+                            Cursor="Hand"
+                            GotFocus="HotkeyTextBox_GotFocus"
+                            IsReadOnly="True"
+                            LostFocus="HotkeyTextBox_LostFocus"
+                            PreviewKeyDown="HotkeyTextBox_PreviewKeyDown"
+                            Text="Alt+B" />
+                    </Grid>
+
+                    <TextBlock
+                        Margin="0,16,0,0"
+                        FontSize="12"
+                        Foreground="#808080"
+                        Text="提示: 快捷键修改后需要重启 Visual Studio 才能生效" />
+                </StackPanel>
+            </ScrollViewer>
+        </TabItem>
+
+        -->
+        <!--  显示设置选项卡  -->
+        <!--
+        <TabItem Header="🎨 显示设置">
+            <ScrollViewer Margin="16" VerticalScrollBarVisibility="Auto">
+                <StackPanel>
+                    <TextBlock
+                        Margin="0,0,0,16"
+                        FontSize="18"
+                        FontWeight="Bold"
+                        Foreground="#DCDCDC"
+                        Text="显示设置" />
+
+        -->
+        <!--  字体设置  -->
+        <!--
+                    <TextBlock
+                        Margin="0,8,0,8"
+                        FontSize="14"
+                        FontWeight="SemiBold"
+                        Foreground="#569CD6"
+                        Text="字体" />
+
+                    <Grid Margin="0,8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="150" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Style="{StaticResource LabelStyle}" Text="字体名称:" />
+                        <ComboBox
+                            x:Name="cboFontFamily"
+                            Grid.Column="1"
+                            MaxWidth="200"
+                            HorizontalAlignment="Left">
+                            <ComboBoxItem Content="Consolas" IsSelected="True" />
+                            <ComboBoxItem Content="Microsoft YaHei" />
+                            <ComboBoxItem Content="SimSun" />
+                            <ComboBoxItem Content="SimHei" />
+                            <ComboBoxItem Content="KaiTi" />
+                            <ComboBoxItem Content="FangSong" />
+                        </ComboBox>
+                    </Grid>
+
+                    <Grid Margin="0,8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="150" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Style="{StaticResource LabelStyle}" Text="字体大小:" />
+                        <StackPanel Grid.Column="1" Orientation="Horizontal">
+                            <Slider
+                                x:Name="sliderFontSize"
+                                Width="150"
+                                IsSnapToTickEnabled="True"
+                                Maximum="24"
+                                Minimum="8"
+                                TickFrequency="1"
+                                Value="11" />
+                            <TextBlock
+                                Margin="8,0,0,0"
+                                Style="{StaticResource LabelStyle}"
+                                Text="{Binding ElementName=sliderFontSize, Path=Value, StringFormat={}{0:F0}}" />
+                        </StackPanel>
+                    </Grid>
+
+        -->
+        <!--  显示选项  -->
+        <!--
+                    <TextBlock
+                        Margin="0,24,0,8"
+                        FontSize="14"
+                        FontWeight="SemiBold"
+                        Foreground="#569CD6"
+                        Text="显示选项" />
+
+                    <Grid Margin="0,8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="150" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Style="{StaticResource LabelStyle}" Text="每页行数:" />
+                        <StackPanel Grid.Column="1" Orientation="Horizontal">
+                            <Slider
+                                x:Name="sliderLinesPerPage"
+                                Width="150"
+                                IsSnapToTickEnabled="True"
+                                Maximum="50"
+                                Minimum="10"
+                                TickFrequency="5"
+                                Value="20" />
+                            <TextBlock
+                                Margin="8,0,0,0"
+                                Style="{StaticResource LabelStyle}"
+                                Text="{Binding ElementName=sliderLinesPerPage, Path=Value, StringFormat={}{0:F0}}" />
+                        </StackPanel>
+                    </Grid>
+
+                    <CheckBox
+                        x:Name="chkShowTimestamp"
+                        Margin="0,12"
+                        Content="显示时间戳 (伪装成编译日志)"
+                        IsChecked="True" />
+                    <CheckBox
+                        x:Name="chkCamouflageMode"
+                        Margin="0,8"
+                        Content="伪装模式 (内容格式化为编译输出)" />
+                    <CheckBox
+                        x:Name="chkAutoSave"
+                        Margin="0,8"
+                        Content="自动保存阅读进度"
+                        IsChecked="True" />
+
+        -->
+        <!--  预览  -->
+        <!--
+                    <TextBlock
+                        Margin="0,24,0,8"
+                        FontSize="14"
+                        FontWeight="SemiBold"
+                        Foreground="#569CD6"
+                        Text="预览" />
+                    <Border
+                        Padding="12"
+                        Background="#1E1E1E"
+                        BorderBrush="#3F3F46"
+                        BorderThickness="1"
+                        CornerRadius="4">
+                        <TextBlock
+                            x:Name="txtPreview"
+                            Foreground="#DCDCDC"
+                            TextWrapping="Wrap">
+                            二愣子睁大着双眼，直直望着茅草和烂泥糊成的黑屋顶，身上盖着的旧棉被，已呈深黄色...
+                        </TextBlock>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+        </TabItem>-->
+
+        <!--  关于选项卡  -->
+        <TabItem Header="ℹ️ 关于">
+            <StackPanel
+                Margin="16"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center">
+                <TextBlock
+                    HorizontalAlignment="Center"
+                    FontSize="28"
+                    FontWeight="Bold"
+                    Foreground="#DCDCDC"
+                    Text="📖 NovelReader" />
+                <TextBlock
+                    Margin="0,8,0,0"
+                    HorizontalAlignment="Center"
+                    FontSize="14"
+                    Foreground="#808080"
+                    Text="VS 摸鱼阅读器" />
+                <TextBlock
+                    Margin="0,16,0,0"
+                    HorizontalAlignment="Center"
+                    FontSize="12"
+                    Foreground="#569CD6"
+                    Text="Version 1.0.0" />
+
+                <Border
+                    MaxWidth="400"
+                    Margin="0,24,0,0"
+                    Padding="20"
+                    Background="#2D2D30"
+                    CornerRadius="8">
+                    <StackPanel>
+                        <TextBlock
+                            Margin="0,0,0,12"
+                            FontWeight="SemiBold"
+                            Foreground="#DCDCDC"
+                            Text="快捷键提示" />
+                        <TextBlock
+                            FontSize="13"
+                            Foreground="#AAAAAA"
+                            LineHeight="24">
+                            <Run FontWeight="Bold" Foreground="#569CD6">Alt + →</Run>
+                            <Run>下一章</Run><LineBreak />
+                            <Run FontWeight="Bold" Foreground="#569CD6">Alt + ←</Run>
+                            <Run>上一章</Run><LineBreak />
+                            <Run FontWeight="Bold" Foreground="#569CD6">Alt + B</Run>
+                            <Run>老板键 (紧急隐藏)</Run><LineBreak />
+                            <Run FontWeight="Bold" Foreground="#569CD6">Alt + S</Run>
+                            <Run>搜索网络小说</Run>
+                        </TextBlock>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </TabItem>
+    </TabControl>
+</UserControl>

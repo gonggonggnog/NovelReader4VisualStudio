@@ -1,0 +1,62 @@
+<Window x:Class="NovelReader.Views.TocWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="小说目录" Height="500" Width="400"
+        WindowStartupLocation="CenterScreen"
+        Background="#1E1E1E">
+    <Grid Margin="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+        
+        <!-- 标题 -->
+        <TextBlock x:Name="txtTitle" Grid.Row="0" 
+                   FontSize="16" FontWeight="Bold" 
+                   Foreground="#DCDCDC" Margin="0,0,0,8"/>
+        
+        <!-- 搜索框 -->
+        <TextBox x:Name="txtSearch" Grid.Row="1" 
+                 Background="#2D2D30" Foreground="#DCDCDC"
+                 BorderBrush="#3F3F46" Padding="8,6"
+                 Margin="0,0,0,12"
+                 TextChanged="TxtSearch_TextChanged">
+            <TextBox.Style>
+                <Style TargetType="TextBox">
+                    <Setter Property="Tag" Value="🔍 搜索章节..."/>
+                </Style>
+            </TextBox.Style>
+        </TextBox>
+        
+        <!-- 章节列表 -->
+        <ListBox x:Name="lstChapters" Grid.Row="2"
+                 Background="#252526" BorderThickness="0"
+                 Foreground="#DCDCDC"
+                 MouseDoubleClick="LstChapters_MouseDoubleClick">
+            <ListBox.ItemTemplate>
+                <DataTemplate>
+                    <Grid Margin="4,6">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="50"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="{Binding Index, StringFormat=第{0}章}" 
+                                   Foreground="#808080" FontSize="12"/>
+                        <TextBlock Grid.Column="1" Text="{Binding Title}" 
+                                   Foreground="#DCDCDC" TextTrimming="CharacterEllipsis"/>
+                    </Grid>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+        
+        <!-- 按钮 -->
+        <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
+            <Button x:Name="btnGoto" Content="跳转" Width="80" Margin="0,0,8,0" Click="BtnGoto_Click"
+                    Background="#0E639C" Foreground="White" BorderThickness="0" Padding="8,6"/>
+            <Button x:Name="btnCancel" Content="取消" Width="80" Click="BtnCancel_Click"
+                    Background="#3F3F46" Foreground="White" BorderThickness="0" Padding="8,6"/>
+        </StackPanel>
+    </Grid>
+</Window>

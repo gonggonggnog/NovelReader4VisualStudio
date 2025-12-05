@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+<CommandTable xmlns="http://schemas.microsoft.com/VisualStudio/2005-10-18/CommandTable" xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  
+  <Extern href="stdidcmd.h"/>
+  <Extern href="vsshlids.h"/>
+
+  <Commands package="guidNovelReaderPackage">
+    
+    <Groups>
+      <Group guid="guidNovelReaderPackageCmdSet" id="NovelReaderMenuGroup" priority="0x0600">
+        <Parent guid="guidSHLMainMenu" id="IDM_VS_MENU_TOOLS"/>
+      </Group>
+    </Groups>
+
+    <Buttons>
+      <!-- 下一章命令 -->
+      <Button guid="guidNovelReaderPackageCmdSet" id="NextChapterCommandId" priority="0x0100" type="Button">
+        <Parent guid="guidNovelReaderPackageCmdSet" id="NovelReaderMenuGroup" />
+        <Strings>
+          <ButtonText>下一章 (Alt+])</ButtonText>
+        </Strings>
+      </Button>
+      
+      <!-- 上一章命令 -->
+      <Button guid="guidNovelReaderPackageCmdSet" id="PrevChapterCommandId" priority="0x0101" type="Button">
+        <Parent guid="guidNovelReaderPackageCmdSet" id="NovelReaderMenuGroup" />
+        <Strings>
+          <ButtonText>上一章 (Alt+[)</ButtonText>
+        </Strings>
+      </Button>
+      
+      <!-- 目录命令 -->
+      <Button guid="guidNovelReaderPackageCmdSet" id="TocCommandId" priority="0x0102" type="Button">
+        <Parent guid="guidNovelReaderPackageCmdSet" id="NovelReaderMenuGroup" />
+        <Strings>
+          <ButtonText>目录 (Alt+T)</ButtonText>
+        </Strings>
+      </Button>
+      
+      <!-- 老板键命令 -->
+      <Button guid="guidNovelReaderPackageCmdSet" id="BossKeyCommandId" priority="0x0103" type="Button">
+        <Parent guid="guidNovelReaderPackageCmdSet" id="NovelReaderMenuGroup" />
+        <Strings>
+          <ButtonText>老板键 (Alt+B)</ButtonText>
+        </Strings>
+      </Button>
+      
+      <!-- 设置窗口命令 -->
+      <Button guid="guidNovelReaderPackageCmdSet" id="OpenSettingsCommandId" priority="0x0104" type="Button">
+        <Parent guid="guidNovelReaderPackageCmdSet" id="NovelReaderMenuGroup" />
+        <Strings>
+          <ButtonText>阅读器设置...</ButtonText>
+        </Strings>
+      </Button>
+    </Buttons>
+
+  </Commands>
+
+  <!-- 快捷键绑定 -->
+  <KeyBindings>
+    <!-- Alt+]: 下一章 -->
+    <KeyBinding guid="guidNovelReaderPackageCmdSet" id="NextChapterCommandId" 
+                editor="guidVSStd97" key1="VK_OEM_6" mod1="Alt" />
+    
+    <!-- Alt+[: 上一章 -->
+    <KeyBinding guid="guidNovelReaderPackageCmdSet" id="PrevChapterCommandId" 
+                editor="guidVSStd97" key1="VK_OEM_4" mod1="Alt" />
+    
+    <!-- Alt+T: 目录 -->
+    <KeyBinding guid="guidNovelReaderPackageCmdSet" id="TocCommandId" 
+                editor="guidVSStd97" key1="T" mod1="Alt" />
+    
+    <!-- Alt+B: 老板键 -->
+    <KeyBinding guid="guidNovelReaderPackageCmdSet" id="BossKeyCommandId" 
+                editor="guidVSStd97" key1="B" mod1="Alt" />
+  </KeyBindings>
+
+  <Symbols>
+    <GuidSymbol name="guidNovelReaderPackage" value="{a8682ce8-8e18-4fa1-bd9f-d8cb578a57bf}" />
+    
+    <GuidSymbol name="guidNovelReaderPackageCmdSet" value="{b9793cf3-4e21-4f8a-8c5d-1a2b3c4d5e6f}">
+      <IDSymbol name="NovelReaderMenuGroup" value="0x1020" />
+      <IDSymbol name="NextChapterCommandId" value="0x0100" />
+      <IDSymbol name="PrevChapterCommandId" value="0x0101" />
+      <IDSymbol name="BossKeyCommandId" value="0x0102" />
+      <IDSymbol name="OpenSettingsCommandId" value="0x0106" />
+      <IDSymbol name="TocCommandId" value="0x0107" />
+    </GuidSymbol>
+  </Symbols>
+</CommandTable>
