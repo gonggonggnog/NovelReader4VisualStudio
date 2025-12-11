@@ -1,7 +1,7 @@
 ﻿<?xml version="1.0" ?>
 <PackageManifest Version="2.0.0" xmlns="http://schemas.microsoft.com/developer/vsx-schema/2011" xmlns:d="http://schemas.microsoft.com/developer/vsx-schema-design/2011">
     <Metadata>
-        <Identity Id="NovelReader.4d5bc7f4-67c1-4042-b091-f514712d10ea" Version="1.0.2" Language="en-US" Publisher="Eth0n" />
+        <Identity Id="NovelReader.4d5bc7f4-67c1-4042-b091-f514712d10ea" Version="1.0.3" Language="en-US" Publisher="EthanBieber" />
         <DisplayName>NovelReader</DisplayName>
         <Description xml:space="preserve">
 一个伪装成 Build 输出的 Visual Studio 小说阅读器扩展，让你在工作时悄悄看小说。

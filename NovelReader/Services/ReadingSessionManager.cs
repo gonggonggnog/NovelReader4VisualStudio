@@ -2,6 +2,7 @@ using NovelReader.Models;
 using NovelReader.Providers;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 
 namespace NovelReader.Services
@@ -33,6 +34,26 @@ namespace NovelReader.Services
                 }
             }
         }
+
+        /// <summary>
+        /// 当前页码 (0-based)
+        /// </summary>
+        public int CurrentPage { get; private set; } = 0;
+
+        /// <summary>
+        /// 当前章节总页数
+        /// </summary>
+        public int TotalPages { get; private set; } = 1;
+
+        /// <summary>
+        /// 每页显示行数 (默认30行)
+        /// </summary>
+        public int LinesPerPage { get; set; } = 30;
+
+        /// <summary>
+        /// 当前章节内容按行分割的缓存
+        /// </summary>
+        private string[] _currentChapterLines;
 
         /// <summary>
         /// 章节缓存 (Index -> Chapter with Content)
@@ -86,6 +107,8 @@ namespace NovelReader.Services
             _provider = provider;
             _chapterCache.Clear();
             CurrentChapterIndex = 0;
+            CurrentPage = 0;
+            _currentChapterLines = null;
             OnStatusChanged?.Invoke($"已加载: {novel.Name} ({novel.TotalChapters} 章)");
         }
 
@@ -98,6 +121,8 @@ namespace NovelReader.Services
             if (index >= 0 && index < CurrentNovel.TotalChapters)
             {
                 CurrentChapterIndex = index;
+                CurrentPage = 0;
+                _currentChapterLines = null;
                 _ = RefreshDisplayAsync();
             }
         }
@@ -109,6 +134,8 @@ namespace NovelReader.Services
         {
             _provider = provider;
             _chapterCache.Clear();
+            CurrentPage = 0;
+            _currentChapterLines = null;
             
             OnStatusChanged?.Invoke("正在加载小说...");
             
@@ -125,15 +152,48 @@ namespace NovelReader.Services
         }
 
         /// <summary>
-        /// 下一章
+        /// 下一页/下一章
+        /// 翻页模式：如果当前不是最后一页，则翻到下一页；如果已经是最后一页，则跳转下一章
+        /// 滚动模式：直接跳转下一章
         /// </summary>
         public async Task MoveToNextAsync()
         {
             if (!IsLoaded) return;
             
-            if (CurrentChapterIndex < CurrentNovel.TotalChapters - 1)
+            // 滚动模式：直接切换章节
+            if (!IsPagingMode())
+            {
+                if (CurrentChapterIndex < CurrentNovel.TotalChapters - 1)
+                {
+                    CurrentChapterIndex++;
+                    CurrentPage = 0;
+                    _currentChapterLines = null;
+                    await PreloadChaptersAsync();
+                    await RefreshDisplayAsync();
+                    SaveProgress();
+                }
+                else
+                {
+                    OnStatusChanged?.Invoke("已经是最后一章了");
+                }
+                return;
+            }
+            
+            // 翻页模式：确保当前章节内容已加载并分页
+            await EnsureChapterPagesAsync();
+            
+            // 如果不是最后一页，翻到下一页
+            if (CurrentPage < TotalPages - 1)
+            {
+                CurrentPage++;
+                await RefreshDisplayAsync();
+            }
+            // 如果是最后一页，跳转下一章
+            else if (CurrentChapterIndex < CurrentNovel.TotalChapters - 1)
             {
                 CurrentChapterIndex++;
+                CurrentPage = 0;
+                _currentChapterLines = null;
                 await PreloadChaptersAsync();
                 await RefreshDisplayAsync();
                 
@@ -147,16 +207,53 @@ namespace NovelReader.Services
         }
 
         /// <summary>
-        /// 上一章
+        /// 上一页/上一章
+        /// 翻页模式：如果当前不是第一页，则翻到上一页；如果已经是第一页，则跳转上一章的最后一页
+        /// 滚动模式：直接跳转上一章
         /// </summary>
         public async Task MoveToPrevAsync()
         {
             if (!IsLoaded) return;
             
-            if (CurrentChapterIndex > 0)
+            // 滚动模式：直接切换章节
+            if (!IsPagingMode())
+            {
+                if (CurrentChapterIndex > 0)
+                {
+                    CurrentChapterIndex--;
+                    CurrentPage = 0;
+                    _currentChapterLines = null;
+                    await PreloadChaptersAsync();
+                    await RefreshDisplayAsync();
+                    SaveProgress();
+                }
+                else
+                {
+                    OnStatusChanged?.Invoke("已经是第一章了");
+                }
+                return;
+            }
+            
+            // 翻页模式：确保当前章节内容已加载并分页
+            await EnsureChapterPagesAsync();
+            
+            // 如果不是第一页，翻到上一页
+            if (CurrentPage > 0)
+            {
+                CurrentPage--;
+                await RefreshDisplayAsync();
+            }
+            // 如果是第一页，跳转上一章的最后一页
+            else if (CurrentChapterIndex > 0)
             {
                 CurrentChapterIndex--;
+                _currentChapterLines = null;
                 await PreloadChaptersAsync();
+                
+                // 加载上一章内容并计算页数，跳到最后一页
+                await EnsureChapterPagesAsync();
+                CurrentPage = TotalPages - 1;
+                
                 await RefreshDisplayAsync();
                 
                 // 保存阅读进度
@@ -178,12 +275,101 @@ namespace NovelReader.Services
             if (index >= 0 && index < CurrentNovel.TotalChapters)
             {
                 CurrentChapterIndex = index;
+                CurrentPage = 0;
+                _currentChapterLines = null;
                 await PreloadChaptersAsync();
                 await RefreshDisplayAsync();
                 
                 // 保存阅读进度
                 SaveProgress();
             }
+        }
+
+        /// <summary>
+        /// 确保当前章节内容已分页
+        /// </summary>
+        private async Task EnsureChapterPagesAsync()
+        {
+            // 获取每页行数
+            int visibleLines = GetConfiguredLinesPerPage();
+            
+            // 如果可见行数变化了，需要重新分页
+            if (LinesPerPage != visibleLines)
+            {
+                LinesPerPage = visibleLines;
+                _currentChapterLines = null;
+            }
+            
+            if (_currentChapterLines != null) return;
+            
+            var currentChapter = CurrentNovel.ChapterList[CurrentChapterIndex];
+            
+            // 确保内容已加载
+            if (string.IsNullOrEmpty(currentChapter.Content))
+            {
+                if (_chapterCache.TryGetValue(CurrentChapterIndex, out var cached))
+                {
+                    currentChapter = cached;
+                }
+                else if (_provider != null)
+                {
+                    await _provider.GetChapterContentAsync(currentChapter);
+                }
+            }
+            
+            // 按行分割内容
+            _currentChapterLines = (currentChapter.Content ?? "")
+                .Split(new[] { "\r\n", "\n" }, StringSplitOptions.None);
+            
+            // 计算总页数
+            TotalPages = Math.Max(1, (int)Math.Ceiling((double)_currentChapterLines.Length / LinesPerPage));
+            
+            // 确保当前页码在有效范围内
+            if (CurrentPage >= TotalPages)
+            {
+                CurrentPage = TotalPages - 1;
+            }
+        }
+
+        /// <summary>
+        /// 获取配置的每页行数
+        /// </summary>
+        private int GetConfiguredLinesPerPage()
+        {
+            try
+            {
+                var package = NovelReaderPackage.Instance;
+                if (package?.Options != null)
+                {
+                    if (package.Options.UseFixedLineCount)
+                    {
+                        // 使用固定行数
+                        return Math.Max(10, Math.Min(100, package.Options.FixedLinesPerPage));
+                    }
+                }
+            }
+            catch { }
+            
+            // 使用动态计算的行数
+            return OutputWindowService.Instance.GetVisibleLineCount();
+        }
+
+        /// <summary>
+        /// 检查是否为翻页模式
+        /// </summary>
+        private bool IsPagingMode()
+        {
+            try
+            {
+                var package = NovelReaderPackage.Instance;
+                if (package?.Options != null)
+                {
+                    return package.Options.ReadingMode == Options.ReadingModeType.Paging;
+                }
+            }
+            catch { }
+            
+            return true; // 默认翻页模式
         }
 
         /// <summary>
@@ -257,7 +443,7 @@ namespace NovelReader.Services
         }
 
         /// <summary>
-        /// 获取当前显示内容
+        /// 获取当前显示内容 (支持翻页和滚动两种模式)
         /// </summary>
         public async Task<string> GetDisplayContentAsync()
         {
@@ -272,26 +458,54 @@ namespace NovelReader.Services
                 {
                     currentChapter = cached;
                 }
-                else
+                else if (_provider != null)
                 {
                     await _provider.GetChapterContentAsync(currentChapter);
                 }
             }
-
-            // 构建显示内容
+            
             var sb = new System.Text.StringBuilder();
-            // 章节信息头
+            
+            // 滚动模式：显示完整章节
+            if (!IsPagingMode())
+            {
+                sb.AppendLine($"═══════════════════════════════════════════════════════════════");
+                sb.AppendLine($"  [{CurrentChapterIndex + 1}/{CurrentNovel.TotalChapters}] {currentChapter.Title}");
+                sb.AppendLine($"═══════════════════════════════════════════════════════════════");
+                sb.AppendLine();
+                
+                sb.AppendLine(currentChapter.Content);
+                
+                sb.AppendLine();
+                sb.AppendLine($"───────────────────────────────────────────────────────────────");
+                sb.AppendLine($"  [Alt+[] 上一章  |  [Alt+]] 下一章  |  [Alt+B] 老板键");
+                sb.AppendLine($"───────────────────────────────────────────────────────────────");
+                
+                return sb.ToString();
+            }
+            
+            // 翻页模式：确保分页数据已准备
+            await EnsureChapterPagesAsync();
+
+            // 获取当前页的内容
+            int startLine = CurrentPage * LinesPerPage;
+            int endLine = Math.Min(startLine + LinesPerPage, _currentChapterLines.Length);
+            
+            var pageLines = _currentChapterLines.Skip(startLine).Take(endLine - startLine);
+            string pageContent = string.Join(Environment.NewLine, pageLines);
+            
+            // 章节信息头（包含页码）
             sb.AppendLine($"═══════════════════════════════════════════════════════════════");
-            sb.AppendLine($"  [{CurrentChapterIndex + 1}/{CurrentNovel.TotalChapters}] {currentChapter.Title}");
+            sb.AppendLine($"  [{CurrentChapterIndex + 1}/{CurrentNovel.TotalChapters}] {currentChapter.Title}  (第 {CurrentPage + 1}/{TotalPages} 页)");
             sb.AppendLine($"═══════════════════════════════════════════════════════════════");
             sb.AppendLine();
             
-            // 章节正文
-            sb.AppendLine(currentChapter.Content);
+            // 当前页正文
+            sb.AppendLine(pageContent);
             
             sb.AppendLine();
             sb.AppendLine($"───────────────────────────────────────────────────────────────");
-            sb.AppendLine($"  [Alt+[] 上一章  |  [Alt+]] 下一章  |  [Alt+B] 老板键");
+            sb.AppendLine($"  [Alt+[] 上一页  |  [Alt+]] 下一页  |  [Alt+B] 老板键");
             sb.AppendLine($"───────────────────────────────────────────────────────────────");
 
             return sb.ToString();
@@ -303,7 +517,7 @@ namespace NovelReader.Services
         public string GetProgressInfo()
         {
             if (!IsLoaded) return "未加载";
-            return $"{CurrentNovel.Name} - {CurrentChapterIndex + 1}/{CurrentNovel.TotalChapters}";
+            return $"{CurrentNovel.Name} - 第{CurrentChapterIndex + 1}章 ({CurrentPage + 1}/{TotalPages}页)";
         }
 
         /// <summary>

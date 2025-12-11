@@ -164,6 +164,144 @@
             </Grid>
         </TabItem>
 
+        <!--  阅读模式选项卡  -->
+        <TabItem Header="📖 阅读模式">
+            <ScrollViewer Margin="16" VerticalScrollBarVisibility="Auto">
+                <StackPanel>
+                    <TextBlock
+                        Margin="0,0,0,16"
+                        FontSize="18"
+                        FontWeight="Bold"
+                        Foreground="#DCDCDC"
+                        Text="阅读模式设置" />
+
+                    <!--  阅读模式选择  -->
+                    <TextBlock
+                        Margin="0,8,0,8"
+                        FontSize="14"
+                        FontWeight="SemiBold"
+                        Foreground="#569CD6"
+                        Text="模式选择" />
+                    
+                    <RadioButton
+                        x:Name="rbPagingMode"
+                        Margin="0,8"
+                        Foreground="#DCDCDC"
+                        GroupName="ReadingMode"
+                        IsChecked="True"
+                        Checked="ReadingMode_Changed">
+                        <StackPanel>
+                            <TextBlock Text="翻页模式" FontWeight="SemiBold" />
+                            <TextBlock Text="章节分页显示，按快捷键翻页/章" FontSize="11" Foreground="#808080" />
+                        </StackPanel>
+                    </RadioButton>
+                    
+                    <RadioButton
+                        x:Name="rbScrollingMode"
+                        Margin="0,8"
+                        Foreground="#DCDCDC"
+                        GroupName="ReadingMode"
+                        Checked="ReadingMode_Changed">
+                        <StackPanel>
+                            <TextBlock Text="滚动模式" FontWeight="SemiBold" />
+                            <TextBlock Text="显示完整章节，自己滚动阅读，快捷键切换章节" FontSize="11" Foreground="#808080" />
+                        </StackPanel>
+                    </RadioButton>
+
+                    <!--  每页行数设置  -->
+                    <TextBlock
+                        Margin="0,24,0,8"
+                        FontSize="14"
+                        FontWeight="SemiBold"
+                        Foreground="#569CD6"
+                        Text="每页行数 (翻页模式)" />
+                    
+                    <CheckBox
+                        x:Name="chkUseFixedLines"
+                        Margin="0,8"
+                        Content="使用固定行数 (关闭则自动计算)"
+                        Foreground="#DCDCDC"
+                        Checked="UseFixedLines_Changed"
+                        Unchecked="UseFixedLines_Changed" />
+                    
+                    <Grid Margin="0,8" x:Name="gridFixedLines">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="150" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Style="{StaticResource LabelStyle}" Text="固定每页行数:" />
+                        <StackPanel Grid.Column="1" Orientation="Horizontal">
+                            <Slider
+                                x:Name="sliderFixedLines"
+                                Width="150"
+                                IsSnapToTickEnabled="True"
+                                Maximum="100"
+                                Minimum="10"
+                                TickFrequency="5"
+                                Value="30"
+                                ValueChanged="FixedLines_ValueChanged" />
+                            <TextBlock
+                                Margin="8,0,0,0"
+                                Style="{StaticResource LabelStyle}"
+                                Text="{Binding ElementName=sliderFixedLines, Path=Value, StringFormat={}{0:F0}}" />
+                        </StackPanel>
+                    </Grid>
+
+                    <!--  顶部偏移设置  -->
+                    <TextBlock
+                        Margin="0,24,0,8"
+                        FontSize="14"
+                        FontWeight="SemiBold"
+                        Foreground="#569CD6"
+                        Text="显示调整" />
+                    
+                    <Grid Margin="0,8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="150" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Style="{StaticResource LabelStyle}" Text="顶部偏移行数:" />
+                        <StackPanel Grid.Column="1" Orientation="Horizontal">
+                            <Slider
+                                x:Name="sliderScrollOffset"
+                                Width="150"
+                                IsSnapToTickEnabled="True"
+                                Maximum="20"
+                                Minimum="0"
+                                TickFrequency="1"
+                                Value="9"
+                                ValueChanged="ScrollOffset_ValueChanged" />
+                            <TextBlock
+                                Margin="8,0,0,0"
+                                Style="{StaticResource LabelStyle}"
+                                Text="{Binding ElementName=sliderScrollOffset, Path=Value, StringFormat={}{0:F0}}" />
+                        </StackPanel>
+                    </Grid>
+                    
+                    <TextBlock
+                        Margin="0,4,0,0"
+                        FontSize="11"
+                        Foreground="#808080"
+                        Text="翻页后向下滚动的行数，用于避免标题被遮挡" />
+
+                    <!--  提示信息  -->
+                    <Border
+                        Margin="0,24,0,0"
+                        Padding="12"
+                        Background="#2D2D30"
+                        CornerRadius="4">
+                        <TextBlock
+                            FontSize="12"
+                            Foreground="#AAAAAA"
+                            TextWrapping="Wrap">
+                            <Run FontWeight="Bold" Foreground="#569CD6">提示：</Run>
+                            <Run>设置会自动保存。如果关闭"使用固定行数"，系统会根据输出窗口大小自动计算每页显示多少行。</Run>
+                        </TextBlock>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+        </TabItem>
+
         <!--  快捷键选项卡  -->
         <!--
         <TabItem Header="⌨️ 快捷键">

@@ -33,6 +33,7 @@ namespace NovelReader.Views
             if ((bool)e.NewValue)
             {
                 RefreshBookshelf();
+                LoadSettings(); // 每次显示时重新加载设置
             }
         }
 
@@ -221,18 +222,98 @@ namespace NovelReader.Views
 
         private Options.GeneralOptionPage GetOptionPage()
         {
-            var package = NovelReaderPackage.GetGlobalService(typeof(NovelReaderPackage)) as NovelReaderPackage;
-            return package?.Options;
+            return NovelReaderPackage.Instance?.Options;
         }
+
+        private bool _isLoading = false;
 
         private void LoadSettings()
         {
-            // 快捷键和显示设置已移除，暂无需加载
+            _isLoading = true;
+            try
+            {
+                var options = GetOptionPage();
+                if (options == null) return;
+
+                // 阅读模式
+                rbPagingMode.IsChecked = options.ReadingMode == Options.ReadingModeType.Paging;
+                rbScrollingMode.IsChecked = options.ReadingMode == Options.ReadingModeType.Scrolling;
+                
+                // 固定行数设置
+                chkUseFixedLines.IsChecked = options.UseFixedLineCount;
+                sliderFixedLines.Value = options.FixedLinesPerPage;
+                UpdateFixedLinesVisibility();
+                
+                // 顶部偏移
+                sliderScrollOffset.Value = options.ScrollOffsetLines;
+            }
+            finally
+            {
+                _isLoading = false;
+            }
         }
 
         public void SaveSettings()
         {
-            // 快捷键和显示设置已移除，暂无需保存
+            var options = GetOptionPage();
+            if (options == null) return;
+            
+            // 检查控件是否已初始化
+            if (rbPagingMode == null || chkUseFixedLines == null || sliderFixedLines == null || sliderScrollOffset == null)
+                return;
+
+            // 阅读模式
+            options.ReadingMode = rbPagingMode.IsChecked == true 
+                ? Options.ReadingModeType.Paging 
+                : Options.ReadingModeType.Scrolling;
+            
+            // 固定行数设置
+            options.UseFixedLineCount = chkUseFixedLines.IsChecked == true;
+            options.FixedLinesPerPage = (int)sliderFixedLines.Value;
+            
+            // 顶部偏移
+            options.ScrollOffsetLines = (int)sliderScrollOffset.Value;
+            
+            // 持久化保存设置
+            options.SaveSettingsToStorage();
+        }
+
+        #endregion
+
+        #region 阅读模式设置事件
+
+        private void ReadingMode_Changed(object sender, RoutedEventArgs e)
+        {
+            if (_isLoading) return;
+            SaveSettings();
+        }
+
+        private void UseFixedLines_Changed(object sender, RoutedEventArgs e)
+        {
+            if (_isLoading) return;
+            UpdateFixedLinesVisibility();
+            SaveSettings();
+        }
+
+        private void UpdateFixedLinesVisibility()
+        {
+            if (gridFixedLines != null)
+            {
+                gridFixedLines.Opacity = chkUseFixedLines.IsChecked == true ? 1.0 : 0.5;
+                gridFixedLines.IsEnabled = chkUseFixedLines.IsChecked == true;
+            }
+        }
+
+        private void FixedLines_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
+        {
+            if (_isLoading) return;
+            SaveSettings();
+        }
+
+        private void ScrollOffset_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
+        {
+            if (_isLoading) return;
+            SaveSettings();
         }
 
         #endregion

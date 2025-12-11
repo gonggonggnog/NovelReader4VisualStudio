@@ -111,9 +111,9 @@ namespace NovelReader.Options
 
         [Category("5. 显示设置")]
         [DisplayName("每次显示行数")]
-        [Description("每次在输出窗口显示的文本行数")]
-        [DefaultValue(20)]
-        public int LinesPerPage { get; set; } = 20;
+        [Description("每次在输出窗口显示的文本行数（仅在使用固定行数时生效）")]
+        [DefaultValue(30)]
+        public int LinesPerPage { get; set; } = 30;
 
         [Category("5. 显示设置")]
         [DisplayName("显示时间戳")]
@@ -126,6 +126,35 @@ namespace NovelReader.Options
         [Description("是否开启伪装模式（内容格式化为类似编译输出）")]
         [DefaultValue(false)]
         public bool CamouflageMode { get; set; } = false;
+
+        #endregion
+
+        #region 阅读模式设置
+
+        [Category("7. 阅读模式")]
+        [DisplayName("阅读模式")]
+        [Description("翻页模式：分页显示，按快捷键翻页/章；滚动模式：显示完整章节，按快捷键直接切换章节")]
+        [DefaultValue(ReadingModeType.Paging)]
+        [TypeConverter(typeof(EnumConverter))]
+        public ReadingModeType ReadingMode { get; set; } = ReadingModeType.Paging;
+
+        [Category("7. 阅读模式")]
+        [DisplayName("使用固定行数")]
+        [Description("开启后使用固定行数，关闭则自动根据输出窗口大小计算")]
+        [DefaultValue(false)]
+        public bool UseFixedLineCount { get; set; } = false;
+
+        [Category("7. 阅读模式")]
+        [DisplayName("固定每页行数")]
+        [Description("使用固定行数时，每页显示的行数 (10-100)")]
+        [DefaultValue(30)]
+        public int FixedLinesPerPage { get; set; } = 30;
+
+        [Category("7. 阅读模式")]
+        [DisplayName("顶部偏移行数")]
+        [Description("翻页后向下滚动的行数，用于避免标题被遮挡 (0-20)")]
+        [DefaultValue(9)]
+        public int ScrollOffsetLines { get; set; } = 9;
 
         #endregion
 
@@ -162,5 +191,17 @@ namespace NovelReader.Options
         
         [Description("网络小说")]
         Web
+    }
+
+    /// <summary>
+    /// 阅读模式类型
+    /// </summary>
+    public enum ReadingModeType
+    {
+        [Description("翻页模式")]
+        Paging,
+        
+        [Description("滚动模式")]
+        Scrolling
     }
 }

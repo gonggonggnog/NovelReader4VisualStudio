@@ -23,6 +23,11 @@ namespace NovelReader
         public const string PackageGuidString = "a8682ce8-8e18-4fa1-bd9f-d8cb578a57bf";
 
         /// <summary>
+        /// 静态实例，供服务访问
+        /// </summary>
+        public static NovelReaderPackage Instance { get; private set; }
+
+        /// <summary>
         /// 获取设置页面实例
         /// </summary>
         public GeneralOptionPage Options
@@ -33,9 +38,13 @@ namespace NovelReader
             }
         }
 
+
         protected override async Task InitializeAsync(CancellationToken cancellationToken, IProgress<ServiceProgressData> progress)
         {
             await this.JoinableTaskFactory.SwitchToMainThreadAsync(cancellationToken);
+
+            // 设置静态实例
+            Instance = this;
 
             // 初始化 Output Window 服务
             OutputWindowService.Instance.Initialize(this);
